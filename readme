@@ -1,0 +1,102 @@
+## Tic Tac Toe Project
+
+    ## Overview:  
+
+        This project implements a Tic Tac Toe game with two versions:
+            -> Terminal/Console Version: A text-based game played in the command line.
+            -> Graphical User Interface (GUI) Version: A visual interactive game using Python's Tkinter library.
+
+       Both versions allow two players to play Tic Tac Toe, featuring input validation, game logic, win/tie detection, and user-friendly prompts.
+
+
+
+    ## Features:
+
+        ## Terminal Version:
+            -> Input validation for player names (no digits or special characters).
+            -> Board displayed in text format after each move.
+            -> Checks for winning conditions and announces the winner.
+            -> Detects ties when board is full with no winner.
+            -> Handles invalid moves gracefully.
+            -> Time-based greeting message when game starts.
+            -> Exits the program cleanly after game ends.
+
+        ## GUI Version:
+            -> Visual 3x3 game board with clickable buttons.
+            -> Displays current player turn with timer per move.
+            -> Automatic turn switching upon valid moves.
+            -> Popup messages to announce win, tie, invalid moves, or timeouts.
+            -> Real-time countdown timer and turn forfeiting if time runs out.
+            -> Clean and modern interface using Tkinter widgets.
+
+
+
+    ## Code Structure:
+
+        ## Terminal Version (in main.py or main(1).py):
+            -> get_utc_greeting(): Returns a greeting based on UTC time.
+            -> Validates player name input.
+            -> Maintains game board as a dictionary.
+            -> Implements game loop collecting moves via input.
+            -> Includes helper function to print the board and check wins.
+            -> Uses sys.exit(1) to terminate after game completion.
+
+        ## GUI Version (in main.py):
+            -> TicTacToeGUI class encapsulates all Tkinter logic.
+            -> Initializes window, buttons, labels, and timer.
+            -> Handles button clicks with game logic and updates display.
+            -> Checks winner or tie and shows message boxes accordingly.
+            -> Supports turn-based timer and forfeits turn on expiry.
+
+
+
+    ## Testing:
+
+        ## Terminal Version:
+            -> Uses Python unittest and unittest.mock for automated testing.
+            -> Tests include:
+                -> Valid player name and winning scenario.
+                -> Tie game scenario.
+                -> Invalid player names.
+                -> Invalid moves.
+            -> Mocks input() to simulate user inputs and sys.exit() to avoid stopping tests.
+
+        ## GUI Version:
+            -> Uses unittest and mocks Tkinter messageboxes to prevent real popups.
+            -> Mocks button clicks programmatically to simulate player moves.
+            -> Verifies winning/tie popups appear correctly.
+            -> Avoids running main event loop in tests for speed.
+
+
+
+    ## How To Run:
+
+        ## Terminal Version:
+            -> Run main.py or main(1).py directly.
+            -> Play by entering your name and the moves.
+
+        ## GUI Version:
+            -> Run main.py with the TicTacToeGUI class.
+            -> Interact visually with buttons and view messages.
+
+
+
+    ## Automated Tests:
+
+        -> Ensure test files (test_terminal.py and test_gui.py) are alongside your main code.
+        -> Run tests in terminal:
+            -> python -m unittest test_terminal.py
+            -> python -m unittest test_gui.py
+
+
+
+    ## Dependencies:
+
+        -> Python 3.x
+        -> Tkinter (standard with most Python installations)
+
+
+
+        
+
+
