@@ -1,4 +1,3 @@
-# streamlit_app.py
 import streamlit as st
 from src.game import TicTacToe, INDEX_TO_NAMED_KEYS
 
