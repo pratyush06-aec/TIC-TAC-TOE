@@ -1,102 +1,235 @@
-## Tic Tac Toe Project
+# TIC-TAC-TOE
 
-    ## Overview:  
+## Overview
+This project implements a Tic-Tac-Toe game with three frontends that share a single game engine:
 
-        This project implements a Tic Tac Toe game with two versions:
-            -> Terminal/Console Version: A text-based game played in the command line.
-            -> Graphical User Interface (GUI) Version: A visual interactive game using Python's Tkinter library.
+* **Terminal / Console Version** — a text-based game played in the command line (`cli/main_cli.py`).
+* **Graphical User Interface (GUI) Version** — a visual interactive game using Python's Tkinter library (`desktop/main_tk.py`).
+* **Web Version (Streamlit)** — a browser playable UI that uses the shared engine (`streamlit_app.py`).
 
-       Both versions allow two players to play Tic Tac Toe, featuring input validation, game logic, win/tie detection, and user-friendly prompts.
+All frontends use the same core **engine** located at `src/game.py`, which contains the game rules, the board representation, move validation, and win/tie detection. This avoids duplication and keeps behavior consistent across interfaces.
 
+---
 
+## Features
 
-    ## Features:
+### Terminal Version (CLI)
 
-        ## Terminal Version:
-            -> Input validation for player names (no digits or special characters).
-            -> Board displayed in text format after each move.
-            -> Checks for winning conditions and announces the winner.
-            -> Detects ties when board is full with no winner.
-            -> Handles invalid moves gracefully.
-            -> Time-based greeting message when game starts.
-            -> Exits the program cleanly after game ends.
+* Input validation for player names (no digits or special characters).
+* Board displayed in text format after each move.
+* Checks for winning conditions and announces the winner.
+* Detects ties when board is full with no winner.
+* Handles invalid moves gracefully.
+* Time-based greeting message when game starts.
+* Exits the program cleanly after game ends.
+* Entrypoint: `cli/main_cli.py`
 
-        ## GUI Version:
-            -> Visual 3x3 game board with clickable buttons.
-            -> Displays current player turn with timer per move.
-            -> Automatic turn switching upon valid moves.
-            -> Popup messages to announce win, tie, invalid moves, or timeouts.
-            -> Real-time countdown timer and turn forfeiting if time runs out.
-            -> Clean and modern interface using Tkinter widgets.
+### GUI Version (Tkinter)
 
+* Visual 3×3 game board with clickable buttons.
+* Displays current player turn and a per-turn countdown timer.
+* Automatic turn switching upon valid moves.
+* Popup messages to announce win, tie, invalid moves, or timeouts.
+* Clean and modern interface using Tkinter widgets.
+* Entrypoint: `desktop/main_tk.py`
 
+### Web Version (Streamlit)
 
-    ## Code Structure:
+* Browser-playable 3×3 grid implemented in `streamlit_app.py`.
+* Game state persists across interactions using `st.session_state`.
+* `New Game` button, status area, and optional debug view (JSON).
+* Uses the same core engine (`src/game.py`) as other frontends.
+* Entrypoint: `streamlit_app.py`
 
-        ## Terminal Version (in main.py or main(1).py):
-            -> get_utc_greeting(): Returns a greeting based on UTC time.
-            -> Validates player name input.
-            -> Maintains game board as a dictionary.
-            -> Implements game loop collecting moves via input.
-            -> Includes helper function to print the board and check wins.
-            -> Uses sys.exit(1) to terminate after game completion.
+---
 
-        ## GUI Version (in main.py):
-            -> TicTacToeGUI class encapsulates all Tkinter logic.
-            -> Initializes window, buttons, labels, and timer.
-            -> Handles button clicks with game logic and updates display.
-            -> Checks winner or tie and shows message boxes accordingly.
-            -> Supports turn-based timer and forfeits turn on expiry.
+## Project structure (current)
 
+```
+TIC-TAC-TOE/
+├─ src/
+│  ├─ __init__.py          # empty — makes src a package
+│  └─ game.py              # Core game logic (shared by GUI, CLI, Streamlit)
+│
+├─ desktop/
+│  ├─ main_tk.py           # Tkinter GUI (refactored to use src.game.TicTacToe)
+│  └─ main_tk_test.py      # Tests for GUI
+│
+├─ cli/
+│  ├─ main_cli.py          # Terminal/CLI version (refactored to use src.game.TicTacToe)
+│  └─ main_cli_test.py     # Tests for CLI
+│
+├─ streamlit_app.py        # Streamlit web UI (imports src.game.TicTacToe)
+├─ requirements.txt        # streamlit>=1.20 (plus optional test deps)
+├─ .streamlit/
+│  └─ config.toml          # optional server settings (currently empty)
+├─ README.md               # (this file)
+└─ .gitignore
 
+---
 
-    ## Testing:
+## Code structure / responsibilities (detailed)
 
-        ## Terminal Version:
-            -> Uses Python unittest and unittest.mock for automated testing.
-            -> Tests include:
-                -> Valid player name and winning scenario.
-                -> Tie game scenario.
-                -> Invalid player names.
-                -> Invalid moves.
-            -> Mocks input() to simulate user inputs and sys.exit() to avoid stopping tests.
+### `src/game.py` (core engine)
 
-        ## GUI Version:
-            -> Uses unittest and mocks Tkinter messageboxes to prevent real popups.
-            -> Mocks button clicks programmatically to simulate player moves.
-            -> Verifies winning/tie popups appear correctly.
-            -> Avoids running main event loop in tests for speed.
+* `TicTacToe` class: manages `board` (list of 9 cells), `turn`, `winner`.
+* Move acceptance formats: integer index `0..8`, `"row,col"` strings like `"0,2"`, or CLI keys like `"top-M"`.
+* Methods: `new_game()`, `make_move(pos)`, `get_board_list()`, `get_board_dict()`, `get_turn()`, `is_over()`, `as_dict()`.
+* CLI helpers: `validate_player_name()`, `play_game()` (keeps compatibility with old CLI tests).
 
+### `desktop/main_tk.py`
 
+* `TicTacToeGUI` contains the Tkinter UI.
+* Should use `src.game.TicTacToe` (recommended) or mirror its logic if still using legacy code.
+* Handles Tkinter-specific features (timers, messageboxes, window management).
+* Not runnable on headless servers — local desktop only.
 
-    ## How To Run:
+### `cli/main_cli.py`
 
-        ## Terminal Version:
-            -> Run main.py or main(1).py directly.
-            -> Play by entering your name and the moves.
+* Terminal interactive flow: prompts for name and moves (named keys like `top-M`).
+* Uses engine from `src/game.py` (recommended) to keep logic consistent.
+* Calls `sys.exit(1)` at game end (compatible with existing tests).
 
-        ## GUI Version:
-            -> Run main.py with the TicTacToeGUI class.
-            -> Interact visually with buttons and view messages.
+### `streamlit_app.py`
 
+* Streamlit UI that imports `TicTacToe` from `src/game.py`.
+* Stores `TicTacToe` instance in `st.session_state` so state persists across reruns.
+* Renders 3×3 grid with Streamlit buttons, has `New Game` control and debug expander.
 
+---
 
-    ## Automated Tests:
+## How to run (local / development)
 
-        -> Ensure test files (test_terminal.py and test_gui.py) are alongside your main code.
-        -> Run tests in terminal:
-            -> python -m unittest test_terminal.py
-            -> python -m unittest test_gui.py
+### Create virtual environment (recommended)
 
+```bash
+python -m venv venv
+# macOS / Linux
+source venv/bin/activate
+# Windows
+venv\Scripts\activate
+```
 
+### Install dependencies
 
-    ## Dependencies:
+```bash
+pip install -r requirements.txt
+```
 
-        -> Python 3.x
-        -> Tkinter (standard with most Python installations)
+The current `requirements.txt` contains:
 
+```
+streamlit>=1.20
+```
 
+(Tkinter is provided by the Python standard library on most systems; no pip install required.)
 
-        
+---
 
+### Run CLI (terminal)
 
+```bash
+python cli/main_cli.py
+```
+
+Follow prompts and input positions using keys like `top-M`, `mid-L`, `down-R`, or refactored `src`-compatible keys if you updated the CLI wrapper.
+
+---
+
+### Run Desktop GUI (local only)
+
+```bash
+python desktop/main_tk.py
+```
+
+> Important: Tkinter requires a desktop display; it will not run on headless servers or Streamlit hosts.
+
+---
+
+### Run Streamlit Web UI (local)
+
+```bash
+streamlit run streamlit_app.py
+```
+
+Open the URL shown in the terminal (usually `http://localhost:8501`).
+
+---
+
+## Tests
+
+You have unit tests for both interfaces:
+
+* **CLI tests:** `cli/main_cli_test.py` — uses `unittest` + `unittest.mock` to mock `input()` and `sys.exit`.
+* **GUI tests:** `desktop/main_tk_test.py` — uses `unittest` and mocks `tkinter.messagebox` to avoid actual popups and simulates clicks.
+
+Run tests from the repo root:
+
+```bash
+# discover & run all tests
+python -m unittest discover
+
+# or run specific tests
+python -m unittest cli.main_cli_test
+python -m unittest desktop.main_tk_test
+```
+
+Notes:
+
+* Tests rely on `play_game()` function and GUI methods. If you refactor names, ensure tests import the correct symbols.
+* The tests mock `sys.exit`, `input`, and message boxes so they do not block execution.
+
+---
+
+## Deploying the Streamlit app
+
+### Streamlit Community Cloud (easiest)
+
+1. Push your repo to GitHub.
+2. Go to [https://streamlit.io/cloud](https://streamlit.io/cloud) and sign in with GitHub.
+3. Click **New app → From GitHub**, choose your repo and branch.
+4. Set **Main file** to `streamlit_app.py` and Deploy.
+
+Streamlit Cloud will read `requirements.txt` and install `streamlit`.
+
+### Other hosts (Render / Railway / Cloud Run)
+
+* Use the start command:
+
+  ```
+  streamlit run streamlit_app.py --server.port $PORT --server.headless true
+
+---
+
+## Files you might want to edit / add
+
+* `.streamlit/config.toml` — optional server settings (example contents):
+
+  ```toml
+  [server]
+  headless = true
+  enableCORS = false
+  port = 8501
+  ```
+
+* `src/__init__.py` — currently empty, fine (lets `from src import game` work).
+
+* `.gitignore` — recommended entries:
+
+  ```
+  venv/
+  __pycache__/
+  *.pyc
+  .DS_Store
+  .streamlit/*.db
+  .env
+  ```
+
+---
+
+## Notes & recommendations (developer tips)
+
+* Keep all game rules in `src/game.py` and keep frontends thin wrappers that only handle input/output. This makes maintenance and testing easier.
+* Do not attempt to run `main_tk.py` on the server — Tkinter requires a GUI environment. Use the Streamlit interface for hosted demos.
+* If you plan to add a CPU opponent or smarter AI, implement it in `src/game.py` (e.g., `make_ai_move()`), then call it from GUI/Streamlit wrappers.
+* If you add heavy dependencies (models, datasets), don’t commit them to the repo. Use cloud storage and load at runtime.
